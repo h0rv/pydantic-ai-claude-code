@@ -109,6 +109,13 @@ class ClaudeCodeModel(AnthropicModel):
     def supported_native_tools(cls) -> frozenset[type[AbstractNativeTool]]:
         return frozenset()
 
+    def prepare_request(
+        self, model_settings: ModelSettings | None, model_request_parameters: ModelRequestParameters
+    ) -> tuple[ModelSettings | None, ModelRequestParameters]:
+        # The unified `cache` hint (Pax sets it for every model) would become API tool cache controls that SDK MCP
+        # cannot carry. Claude Code owns caching; explicit `anthropic_cache*` settings are still rejected.
+        return super().prepare_request({**(model_settings or {}), 'cache': False}, model_request_parameters)
+
     async def request(
         self,
         messages: list[ModelMessage],

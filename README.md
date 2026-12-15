@@ -58,6 +58,25 @@ Some API-level Pydantic settings have no SDK option. Those still need an interna
 
 Use standard Pydantic AI tools, output types, settings, and capabilities. Use a full model ID for native schema output or precise thinking settings; CLI aliases can change models. String configuration uses `ResolveModelId(resolve_model)` with the `claude-code:haiku` namespace.
 
+## Pax
+
+[Pax](https://pydantic.dev/docs/ai/pax/) can run Claude Code models in two ways. Both use Claude Code's own login; Pax never sees credentials and the plugin adds no `/login`.
+
+Install the package next to Pax, then add the plugin from a Pax session. It registers `claude-code:haiku`, `sonnet`, and `opus`, and any other `claude-code:NAME` can be typed.
+
+```sh
+uv tool install pydantic-ai-pax --with git+https://github.com/h0rv/pydantic-ai-claude-code.git
+```
+
+```text
+/plugins add claude-code pydantic_ai_claude_code.pax:ClaudeCodePlugin
+/model claude-code:haiku
+```
+
+Or run your own Agent as the Pax agent. `pax --agent mymod:agent` works with any Agent built on `ClaudeCodeModel`.
+
+Pax enables prompt caching for every model. `ClaudeCodeModel` ignores the unified `cache` setting, since Claude Code owns caching; explicit `anthropic_cache*` settings are still rejected.
+
 ## Behavior and limits
 
 - Python tools execute in Pydantic AI, not in Claude Code. The SDK defers those proposals before execution. Defaults disable built-in tools and filesystem customizations; explicit SDK configuration passes through.

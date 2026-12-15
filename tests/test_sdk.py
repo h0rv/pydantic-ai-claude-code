@@ -49,6 +49,7 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models import ModelRequestParameters, ModelResolutionContext, override_allow_model_requests
 from pydantic_ai.models.anthropic import AnthropicModel, AnthropicModelSettings
+from pydantic_ai.settings import ModelSettings
 from pydantic_ai.tools import ToolDefinition
 
 import pydantic_ai_claude_code._transport as sdk_transport
@@ -717,6 +718,15 @@ async def test_unsupported_settings__should_reject_before_sdk_client(
             ModelRequestParameters(),
         )
     assert sdk.transports == [] and sdk.preflights == []
+
+
+async def test_unified_cache__should_leave_caching_to_claude_code(model: AnthropicModel, sdk: Harness) -> None:
+    response = await model.request(
+        [ModelRequest(parts=[UserPromptPart('hello')])],
+        ModelSettings(cache=True),
+        ModelRequestParameters(function_tools=[ToolDefinition(name='lookup')]),
+    )
+    assert response.text == 'PRINT_TRANSPORT_OK'
 
 
 async def test_api_tool_flags__should_not_silently_discard_unsupported_strictness(
